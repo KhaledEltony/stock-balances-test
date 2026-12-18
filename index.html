@@ -156,7 +156,9 @@ function toItems(rows){
   const iDesc=idx("item description","الوصف","وصف الصنف");
   const iUom=idx("uom","الوحدة");
   const iTot=idx("whse total","الاجمالي","إجمالي");
-  const iRop=idx("rop","reorder point","حد الطلب");
+  let iRop=idx("rop","reorder point","حد الطلب");
+  /* لو عنوان عمود حد الطلب فاضي في الشيت، نقراه من موقعه الثابت: العمود I (index 8) */
+  if(iRop<0 && rows[0] && rows[0].length>8) iRop=8;
   if(iCode<0) return [];
   const whCols=[];
   rows[0].forEach((h,i)=>{const a=AR(h).toUpperCase();
