@@ -83,6 +83,15 @@ main{padding:14px}
 .rpeek{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px 12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .rfb{margin:0 2px 12px}
 .rfh{font-size:11.5px;color:var(--dim);margin-bottom:6px;line-height:1.7}
+.rcard{cursor:pointer}
+.rcard.sel{border-color:rgba(37,211,102,.62);background:linear-gradient(180deg,rgba(37,211,102,.10),var(--card))}
+.rcard .row1{gap:9px}
+.rcard .code{flex:1;text-align:right}
+.chk{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#04210f;flex:none;line-height:1}
+.chk.on{background:#25d366;border-color:#25d366}
+.rrow2{display:flex;gap:8px;margin:0 2px 12px}
+.rsmall{flex:1;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 8px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.rnote{margin:0 2px 10px;font-size:12.5px;font-weight:800;color:var(--orange);text-align:center}
 .rftext{width:100%;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:10px;font-family:inherit;font-size:11.5px;line-height:2;direction:ltr;text-align:left;resize:vertical;white-space:pre;overflow-x:auto}
 </style>
 </head>
@@ -107,7 +116,7 @@ const DICT_URL="dict.csv";
 const REVIEW_URL="dict-review.csv";
 const CACHE_KEY="sb_data_v4";
 const DICT_CACHE="sb_dict_v2";
-const BUILD="2.4-test";
+const BUILD="2.5-test";
 const SECTIONS={
   FG:{name:"منتج تام",icon:`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#d4af37" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 12 3l9 5.5v7L12 21l-9-5.5z"/><path d="M3 8.5 12 14l9-5.5"/><path d="M12 14v7"/></svg>`,sub:"كود يبدأ بـ FG"},
   RAW:{name:"مواد أولية",icon:`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#d4af37" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v5.2L5.6 17a3 3 0 0 0 2.7 4.3h7.4a3 3 0 0 0 2.7-4.3L14 8.2V3"/><path d="M7.2 14h9.6"/></svg>`,sub:"كود يبدأ بـ ING أو FLV"},
@@ -265,34 +274,56 @@ function cardHTML(it){
   </div>`;
 }
 /* ---------- أصناف حد الطلب ---------- */
-/* المقارنة هنا مباشرة: رصيد الصنف مقابل عمود حد الطلب الجاي من الشيت. مفيش أي حساب استهلاك وقت التشغيل. */
+/* المقارنة مباشرة: رصيد الصنف مقابل عمود حد الطلب الجاي من الشيت. مفيش حساب استهلاك وقت التشغيل. */
+const SEL=new Set();
+let NOTE_T=null;
 function ropItems(){
   return ITEMS.filter(it=>it.sec!=="FG" && it.rop>0 && it.total<=it.rop)
     .sort((a,b)=>(a.total/a.rop)-(b.total/b.rop) || (b.rop-b.total)-(a.rop-a.total));
 }
+function selectedItems(){ return ropItems().filter(it=>SEL.has(it.code)); }
 function ropCardHTML(it){
   const whs=Object.entries(it.wh).sort((a,b)=>b[1]-a[1]);
   const cov=Math.max(0,Math.min(100,Math.round(it.total/it.rop*100)));
   const def=it.rop-it.total;
+  const sel=SEL.has(it.code);
   const whBlock=whs.length>1
     ? `<div class="whs">${whs.map(([k,v])=>`<span class="wh">${k} <b>${fmt(v)}</b></span>`).join("")}</div>`
     : "";
-  return `<div class="card crit rcard">
-    <div class="row1"><span class="code">${it.code}</span><span class="qty crit">${fmt(it.total)}<span class="uom">${it.uom||""}</span></span></div>
+  return `<div class="card crit rcard${sel?" sel":""}" data-code="${it.code}">
+    <div class="row1"><span class="chk${sel?" on":""}">${sel?"✓":""}</span><span class="code">${it.code}</span><span class="qty crit">${fmt(it.total)}<span class="uom">${it.uom||""}</span></span></div>
     <div class="desc">${it.desc||""}</div>
     ${whBlock}
     <div class="rbar"><span>حد الطلب <b>${fmt(it.rop)}</b></span><span>ناقص <b class="rdefv">${fmt(def)}</b></span></div>
     <div class="rcov"><span class="rbartrack"><i style="width:${cov}%"></i></span><span>تغطية <span dir="ltr">${cov}%</span></span></div>
   </div>`;
 }
+function toggleSel(card){
+  const code=card.dataset.code;
+  if(SEL.has(code)) SEL.delete(code); else SEL.add(code);
+  const on=SEL.has(code);
+  card.classList.toggle("sel",on);
+  const box=card.querySelector(".chk");
+  if(box){ box.classList.toggle("on",on); box.textContent=on?"✓":""; }
+  const cb=document.getElementById("ropcopy");
+  if(cb) cb.textContent=`نسخ للواتساب (${selectedItems().length})`;
+  const note=document.getElementById("ropnote");
+  if(note) note.style.display="none";
+}
+function showNote(msg){
+  const n=document.getElementById("ropnote");
+  if(!n) return;
+  n.textContent=msg; n.style.display="block";
+  clearTimeout(NOTE_T); NOTE_T=setTimeout(()=>{ n.style.display="none"; },3500);
+}
 /* ---------- نص جاهز للواتساب ---------- */
 function plainNum(v){const r=Math.round(v*100)/100;return String(r);}
-function ropText(){
-  const sep="\u2500".repeat(10);
-  return ropItems().map(it=>`${it.code}\n${it.desc||""}\n${plainNum(it.total)}\n${sep}`).join("\n");
-}
+function itemLine(it){ return `${it.code}\n${it.desc||""}\n${plainNum(it.total)}\n${"\u2500".repeat(10)}`; }
+function ropText(){ return selectedItems().map(itemLine).join("\n"); }
 async function copyRopText(){
-  const txt=ropText(); if(!txt) return;
+  const items=selectedItems();
+  if(!items.length){ showNote("علّم على الأصناف الأول"); return; }
+  const txt=items.map(itemLine).join("\n");
   const btn=document.getElementById("ropcopy");
   let ok=false;
   try{ if(navigator.clipboard&&navigator.clipboard.writeText){ await navigator.clipboard.writeText(txt); ok=true; } }catch(e){ ok=false; }
@@ -301,8 +332,8 @@ async function copyRopText(){
       ta.value=txt; box.style.display="block"; ta.focus(); ta.select(); ok=document.execCommand("copy"); }catch(e){ ok=false; }
   }
   if(ok){
-    if(btn){ const old=btn.textContent; btn.textContent="✓ تم النسخ"; setTimeout(()=>{btn.textContent=old;},2500); }
-    toast("تم النسخ — الصقه في جروب الواتساب");
+    if(btn){ btn.textContent=`✓ تم نسخ ${items.length}`; setTimeout(()=>{btn.textContent=`نسخ للواتساب (${selectedItems().length})`;},2500); }
+    toast(`تم نسخ ${items.length} صنف — الصقهم في جروب الواتساب`);
   }else{
     const ta=document.getElementById("roptext"), box=document.getElementById("ropfb");
     if(ta&&box){ ta.value=txt; box.style.display="block"; ta.focus(); ta.select(); }
@@ -345,6 +376,7 @@ function render(){
     const list=ropItems();
     const withRop=ITEMS.filter(it=>it.sec!=="FG"&&it.rop>0).length;
     const noRop=ITEMS.filter(it=>it.sec!=="FG"&&!(it.rop>0)).length;
+    const nsel=selectedItems().length;
     let body;
     if(!withRop) body=`<div class="empty">مفيش عمود «حد الطلب» في بيانات الشيت.<br>لازم عمود ROP (العمود I) في تاب الأرصدة.</div>`;
     else if(!list.length) body=`<div class="empty">مفيش أصناف تحت حد الطلب دلوقتي</div>`;
@@ -353,14 +385,23 @@ function render(){
       <div class="rhead"><div class="rtitle">أصناف حد الطلب</div>
       <div class="rsub">الرصيد ≤ حد الطلب · بدون منتج تام · الأكثر حرجًا الأول</div>
       ${withRop?`<div class="rstat"><b>${list.length}</b> صنف تحت الحد${noRop?` · ${noRop} صنف من غير حد طلب`:``}</div>`:``}</div>`+
-      (list.length?`<div class="rrow"><button class="rcopy" id="ropcopy">نسخ للواتساب</button><button class="rpeek" id="roppeek">عرض النص</button></div>
-      <div class="rfb" id="ropfb" style="display:none"><div class="rfh">النص جاهز — اضغط عليه مطوّل واختار «تحديد الكل» ثم «نسخ»</div><textarea id="roptext" class="rftext" rows="10" wrap="off" readonly></textarea></div>`:``)+body;
+      (list.length?`<div class="rrow"><button class="rcopy" id="ropcopy">نسخ للواتساب (${nsel})</button><button class="rpeek" id="roppeek">عرض النص</button></div>
+      <div class="rrow2"><button class="rsmall" id="ropselall">تحديد الكل</button><button class="rsmall" id="ropselnone">إلغاء التحديد</button></div>
+      <div class="rnote" id="ropnote" style="display:none">علّم على الأصناف الأول</div>
+      <div class="rfb" id="ropfb" style="display:none"><div class="rfh">النص جاهز — اضغط عليه مطوّل واختار «تحديد الكل» ثم «نسخ»</div><textarea id="roptext" class="rftext" rows="12" wrap="off" readonly></textarea></div>`:``)+body;
     document.getElementById("back").onclick=()=>{VIEW.rop=false;history.replaceState(null,"","");render();};
     const cb=document.getElementById("ropcopy"), pk=document.getElementById("roppeek");
     if(cb) cb.onclick=copyRopText;
-    if(pk) pk.onclick=()=>{const box=document.getElementById("ropfb"), ta=document.getElementById("roptext");
-      if(box.style.display==="block"){box.style.display="none";pk.textContent="عرض النص";}
-      else{ta.value=ropText();box.style.display="block";pk.textContent="إخفاء النص";}};
+    if(pk) pk.onclick=()=>{
+      if(!selectedItems().length){ showNote("علّم على الأصناف الأول"); return; }
+      const box=document.getElementById("ropfb"), ta=document.getElementById("roptext");
+      if(box.style.display==="block"){ box.style.display="none"; pk.textContent="عرض النص"; }
+      else{ ta.value=ropText(); box.style.display="block"; pk.textContent="إخفاء النص"; }
+    };
+    const sa=document.getElementById("ropselall"), sn=document.getElementById("ropselnone");
+    if(sa) sa.onclick=()=>{ ropItems().forEach(it=>SEL.add(it.code)); render(); };
+    if(sn) sn.onclick=()=>{ SEL.clear(); render(); };
+    app.querySelectorAll(".rcard").forEach(c=>{ c.onclick=()=>toggleSel(c); });
     return;
   }
   if(!VIEW.sec){
