@@ -1,0 +1,26 @@
+{
+  "name": "استعلام أرصدة المخازن - UAC (نسخة تجريبية)",
+  "short_name": "أرصدة UAC",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9Ijk2IiBmaWxsPSIjMGIxMjIwIi8+PHJlY3QgeD0iOTYiIHk9IjExMiIgd2lkdGg9IjMyMCIgaGVpZ2h0PSIyODgiIHJ4PSIyOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDRhZjM3IiBzdHJva2Utd2lkdGg9IjIwIi8+PHBhdGggZD0iTTk2IDIwMGgzMjBNOTYgMjg4aDMyME0yMDAgMTEydjI4OE0zMTIgMTEydjI4OCIgc3Ryb2tlPSIjZDRhZjM3IiBzdHJva2Utd2lkdGg9IjEyIiBvcGFjaXR5PSIuNTUiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNTYiIHI9IjU0IiBmaWxsPSIjMGIxMjIwIiBzdHJva2U9IiNkNGFmMzciIHN0cm9rZS13aWR0aD0iMTgiLz48dGV4dCB4PSIyNTYiIHk9IjI3MiIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjQ2IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2Q0YWYzNyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+VUFDPC90ZXh0Pjwvc3ZnPg==",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9Ijk2IiBmaWxsPSIjMGIxMjIwIi8+PHJlY3QgeD0iOTYiIHk9IjExMiIgd2lkdGg9IjMyMCIgaGVpZ2h0PSIyODgiIHJ4PSIyOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDRhZjM3IiBzdHJva2Utd2lkdGg9IjIwIi8+PHBhdGggZD0iTTk2IDIwMGgzMjBNOTYgMjg4aDMyME0yMDAgMTEydjI4OE0zMTIgMTEydjI4OCIgc3Ryb2tlPSIjZDRhZjM3IiBzdHJva2Utd2lkdGg9IjEyIiBvcGFjaXR5PSIuNTUiLz48Y2lyY2xlIGN4PSIyNTYiIGN5PSIyNTYiIHI9IjU0IiBmaWxsPSIjMGIxMjIwIiBzdHJva2U9IiNkNGFmMzciIHN0cm9rZS13aWR0aD0iMTgiLz48dGV4dCB4PSIyNTYiIHk9IjI3MiIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjQ2IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2Q0YWYzNyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+VUFDPC90ZXh0Pjwvc3ZnPg==",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
