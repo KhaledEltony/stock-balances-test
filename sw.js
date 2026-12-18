@@ -1,4 +1,4 @@
-const V = "uac-stock-test-v3";
+const V = "uac-stock-test-v4";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "data.csv", "dict.csv"];
 
 self.addEventListener("install", e => {
