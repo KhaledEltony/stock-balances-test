@@ -159,7 +159,9 @@ mark.hl{background:#ffe66d;color:#0b1220;border-radius:3px;padding:0 1px;font-we
 .bc-hd .l{direction:ltr;letter-spacing:.4pt;white-space:nowrap}
 .bc-hd .r{direction:rtl;white-space:nowrap}
 .bc-body{flex:1 1 auto;min-height:0;display:flex;gap:2.5mm;padding:1.4mm 2.8mm 1.6mm;align-items:stretch}
-.bc-colL{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:1.4mm}
+.bc-colL{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:1.4mm}
+.bc-ltext{flex:1 1 auto;width:100%;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:1.1mm}
+.bc-rule{flex:0 0 auto;width:100%;height:0;border-top:0.3mm solid #9aa7b8}
 .bc-colR{flex:0 0 var(--bqw);width:var(--bqw);min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2mm}
 .bc-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:0.9mm;justify-content:center}
 .bc-row{display:flex;align-items:baseline;gap:1.2mm;min-width:0;direction:ltr}
@@ -167,8 +169,8 @@ mark.hl{background:#ffe66d;color:#0b1220;border-radius:3px;padding:0 1px;font-we
 .bc-row.tall{flex:0 0 auto;align-items:flex-start;border-top:0.25mm solid #cbd5e1;padding-top:0.5mm;margin-top:0.4mm}
 .bc-k{font-size:var(--bk);font-weight:800;color:#1b3358;white-space:nowrap;flex:0 0 auto;align-self:flex-start;line-height:1.5}
 .bc-code{font-size:var(--bcode);font-weight:900;direction:ltr;letter-spacing:.2pt;white-space:nowrap;overflow:hidden;flex:0 1 auto;min-width:0;line-height:1.1}
-.bc-ar{flex:0 1 auto;min-width:0;overflow:hidden;direction:rtl;text-align:right;font-size:var(--bar);font-weight:800;line-height:1.4;padding-bottom:0.3mm;overflow-wrap:break-word}
-.bc-en{flex:0 1 auto;min-width:0;overflow:hidden;direction:ltr;text-align:left;font-size:var(--ben);font-weight:800;line-height:1.3;color:#111;overflow-wrap:break-word}
+.bc-ar{flex:0 1 auto;min-width:0;overflow:hidden;direction:rtl;text-align:center;font-size:var(--bar);font-weight:800;line-height:1.4;padding-bottom:0.3mm;overflow-wrap:break-word}
+.bc-en{flex:0 1 auto;min-width:0;overflow:hidden;direction:ltr;text-align:center;font-size:var(--ben);font-weight:800;line-height:1.3;color:#111;overflow-wrap:break-word}
 .bc-row.en1{align-items:flex-start}
 .bc-row.noborder{border-top:0;padding-top:0;margin-top:0}
 .bc-qb{flex:0 0 auto;width:100%;border:0.5mm solid #1b3358;border-radius:1.4mm;background:#fdf3d0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.3mm;padding:1.6mm 0.6mm;overflow:hidden;direction:ltr}
@@ -2626,7 +2628,7 @@ const SHEET='data.csv';
 const DICT_URL='dict.csv';
 const CACHE_KEY="sb_data_v5", DICT_CACHE="sb_dict_v3";
 const DAR_URL="desc-ar.json", DAR_CACHE="sb_dar_v1";
-const BUILD="3.4-test";
+const BUILD="3.5-test";
 const CHANGES=[
 ['18/12/2026','زرار تحديث واحد بس: اللي جنب شريط البحث — وشيلنا الزرار اللي تحت، والتحديثات بقت من كلمة «نسخة» اللي فوق'],
 ['18/12/2026','اختيار الأصناف بقى محفوظ: تختار أصناف من أكتر من بحث، والاختيار بيفضل زي ما هو وانت بتغيّر البحث أو تخرج وترجع للتاب'],
@@ -3291,8 +3293,10 @@ function lbLabelHTML(v,qty,idx,total){
   h+="<div class=bc-hd><span class=l>BIN CARD</span><span class=r>كارت الصنف</span></div>";
   h+="<div class=bc-body>";
   h+="<div class=bc-colL>";
-  if(descEn) h+="<div class=bc-en>"+lbEsc(descEn)+"</div>";
-  h+="<div class=bc-ar>"+(descAr?lbEsc(descAr):"&nbsp;")+"</div>";
+  h+="<div class=bc-ltext>";
+  if(descEn) h+="<div class=bc-en>"+lbEsc(descEn)+"</div><div class=bc-rule></div>";
+  h+="<div class=bc-ar>"+(descAr?lbEsc(descAr):"&nbsp;")+"</div><div class=bc-rule></div>";
+  h+="</div>";
   h+="<div class=bc-bcw><div class=bc-bc data-code=\""+lbEsc(code)+"\"></div><div class=bc-bct>"+lbEsc(code)+"</div></div>";
   h+="</div>";
   h+="<div class=bc-colR>";
@@ -3353,7 +3357,7 @@ function lbCodes(){
         svg.setAttribute("preserveAspectRatio","none");
         svg.removeAttribute("width"); svg.removeAttribute("height");
         var mods=parseFloat(String(w).replace(/px$/,""))||200;
-        el.style.width=Math.min(mods*0.75,120)+"mm";
+        el.style.width=Math.min(mods*0.95,128)+"mm";
       }
     }catch(e){ el.textContent=c; }
   });
