@@ -217,6 +217,17 @@ mark.hl{background:#ffe66d;color:#0b1220;border-radius:3px;padding:0 1px;font-we
 .sl-bc svg{width:100%;height:100%;display:block}
 .sl-en{width:100%;font-size:13pt;font-weight:800;direction:ltr;line-height:1.25;color:#111;overflow-wrap:anywhere}
 .sl-ar{width:100%;font-size:13pt;font-weight:800;direction:rtl;line-height:1.3;color:#000;overflow-wrap:anywhere}
+.lb-sug{display:none;margin-top:6px;border:1px solid #334155;border-radius:12px;overflow:hidden;background:#0f172a}
+.lb-sug div{padding:10px 12px;border-bottom:1px solid #1e293b;cursor:pointer;font-size:15px;color:#cbd5e1;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;line-height:1.5}
+.lb-sug div:last-child{border-bottom:0}
+.lb-sug div:active{background:#1e2a4a}
+.lb-sug bdi{font-weight:800;color:#fff;direction:ltr}
+.lb-sug i{font-style:normal;color:#94a3b8;direction:rtl;font-size:14px}
+.lb-stat{margin-top:6px;font-size:14px;line-height:1.7;color:#94a3b8}
+.lb-stat.ok{color:#4ade80}
+.lb-stat.bad{color:#fca5a5}
+.lb-stat.warn{color:#fbbf24}
+.lb-stat a{color:#93c5fd}
 @media print{
   @page{size:A4;margin:0}
   body.lbprinting{background:#fff}
@@ -338,7 +349,7 @@ body.lbprinting header{display:none!important}
         <button class=lb-sz id=lbtSimp onclick="lbSetTpl('simple')">مبسط</button>
       </div>
     </div>
-    <div class=lb-fld><label>كود الصنف (اختياري)</label><input class=lb-in id=lbCode placeholder="مثال: FG0101"></div>
+    <div class=lb-fld><label>كود الصنف — اكتب كود أو جزء من الوصف (عربي أو إنجليزي)</label><input class=lb-in id=lbCode placeholder="مثال: FG0101 أو كرواسون" autocomplete=off><div id=lbsug class=lb-sug></div><div id=lbstat class=lb-stat></div></div>
     <div class=lb-fld><label>الوصف (إنجليزي)</label><input class=lb-in id=lbDesc placeholder="اسم الصنف"></div>
     <div class=lb-fld><label>الوصف بالعربي</label><input class=lb-in id=lbDescAr placeholder="بيتعبى لوحده لما تختار صنف"></div>
     <div class=lb-fld><label>الوحدة</label><input class=lb-in id=lbUnit placeholder="كرتونة / كيس / كجم / رول"></div>
@@ -2704,7 +2715,7 @@ const SHEET='data.csv';
 const DICT_URL='dict.csv';
 const CACHE_KEY="sb_data_v5", DICT_CACHE="sb_dict_v3";
 const DAR_URL="desc-ar.json", DAR_CACHE="sb_dar_v1";
-const BUILD="3.7-test";
+const BUILD="3.8-test";
 const CHANGES=[
 ['19/12/2026','قائمة جديدة جنب «أونلاين»: المخزن · التحديثات · طباعة الليبلات · عن البرنامج'],
 ['19/12/2026','فلتر المخزن: تختار مخزن فتتفلتر الأقسام والبحث وأصناف حد الطلب عليه، والقايمة بتتبني أوتوماتيك من عمود المخازن في الشيت'],
@@ -3384,7 +3395,7 @@ function lbOpenSetup(){
   document.getElementById("lbQty").value="";
   document.getElementById("lbStd").value="";
   document.getElementById("lbBal").innerHTML=(LBCUR.bal!=null)?("رصيد المخزن الحالي: <bdi>"+fmt(LBCUR.bal)+" "+(LBCUR.unit||"")+"</bdi> — للعلم فقط، والكمية اللي بتكتبها هي اللي هتتطبع"):"";
-  lbSetTpl(LBT); lbCalc(); lbShow("lbsetup");
+  LBMANUAL=false; lbSetTpl(LBT); lbCodeInput(); lbCalc(); lbShow("lbsetup");
   document.getElementById("lbQty").focus();
 }
 function lbBackSetup(){lbShow("lbsetup");}
@@ -3405,6 +3416,7 @@ function lbPlan(v){
 }
 function lbCalc(){
   var v=lbVals(),el=document.getElementById("lbCalc"),btn=document.getElementById("lbGo");
+  if(!lbCodeOK()){el.innerHTML="<span class=lb-warn>اختار الصنف من الاقتراحات الأول، أو فعّل «اطبع كود يدوي بدون باركود».</span>";btn.disabled=true;return;}
   if(LBT==="simple"){
     var n=lbCopiesN();
     if(!n){el.innerHTML="<span class=lb-warn>اكتب عدد النسخ في الورقة (1 إلى "+LBSIMPLE_MAX+")</span>";btn.disabled=true;return;}
@@ -3465,7 +3477,7 @@ function lbSimpleHTML(v){
   if(hasAr&&!hasEn)descEn="";
   var h='<div class="lb-lbl sl">';
   h+='<div class="sl-code">'+lbEsc(code)+'</div>';
-  h+='<div class="sl-bc bc-bc" data-code="'+lbEsc(code)+'"></div>';
+  if(LBMATCH)h+='<div class="sl-bc bc-bc" data-code="'+lbEsc(code)+'"></div>';
   if(descEn)h+='<div class="sl-en">'+lbEsc(descEn)+'</div>';
   h+='<div class="sl-ar">'+(descAr?lbEsc(descAr):"&nbsp;")+'</div>';
   h+='</div>';
@@ -3479,6 +3491,77 @@ function lbBuildSimple(v,n){
   document.getElementById("lbInfo").textContent=n+" ليبل · ورقة A4 واحدة";
   lbShow("lbprev");
   lbFit(); lbCodes();
+}
+/* ---------- بحث الصنف في خانة الكود ---------- */
+var LBMATCH=null,LBMANUAL=false,LBSUGN=0;
+function lbNorm(s){return String(s||"").toLowerCase().replace(/\s+/g," ").trim();}
+function lbFindCode(c){var t=lbNorm(c);if(!t)return null;for(var i=0;i<ITEMS.length;i++){if(lbNorm(ITEMS[i].code)===t)return ITEMS[i];}return null;}
+function lbSuggest(q){
+  var t=lbNorm(q); if(!t)return [];
+  var ws=t.split(" ").filter(Boolean);
+  var out=ITEMS.filter(function(it){return ws.every(function(w){return match(it,w);});});
+  out.sort(function(a,b){
+    var A=lbNorm(a.code),B=lbNorm(b.code);
+    var sa=(A===t?0:(A.indexOf(t)===0?1:2)),sb=(B===t?0:(B.indexOf(t)===0?1:2));
+    if(sa!==sb)return sa-sb;
+    return A<B?-1:1;
+  });
+  return out.slice(0,8);
+}
+function lbPickSug(code){
+  var it=lbFindCode(code); if(!it)return;
+  document.getElementById("lbCode").value=it.code;
+  document.getElementById("lbDesc").value=it.desc||"";
+  document.getElementById("lbDescAr").value=it.descAr||"";
+  document.getElementById("lbUnit").value=it.uom||"";
+  LBMATCH=it; LBMANUAL=false; LBSUGN=0;
+  var b=document.getElementById("lbsug"); if(b){b.style.display="none";b.innerHTML="";}
+  lbStatus(); lbCalc();
+}
+function lbManualOn(){LBMANUAL=true;lbStatus();lbCalc();}
+function lbManualOff(){LBMANUAL=false;lbStatus();lbCalc();}
+function lbCodeInput(){
+  var el=document.getElementById("lbCode"); if(!el)return;
+  var v=el.value.trim(),box=document.getElementById("lbsug");
+  LBMATCH=v?lbFindCode(v):null;
+  if(LBMATCH){
+    LBMANUAL=false;
+    var d=document.getElementById("lbDesc"),a=document.getElementById("lbDescAr"),u=document.getElementById("lbUnit");
+    if(d&&!d.value.trim())d.value=LBMATCH.desc||"";
+    if(a&&!a.value.trim())a.value=LBMATCH.descAr||"";
+    if(u&&!u.value.trim())u.value=LBMATCH.uom||"";
+    LBSUGN=0;
+    if(box){box.style.display="none";box.innerHTML="";}
+  }else if(v){
+    var g=lbSuggest(v); LBSUGN=g.length;
+    if(box){
+      if(g.length){
+        box.style.display="block";
+        box.innerHTML=g.map(function(it){
+          return '<div onclick="lbPickSug(\''+String(it.code).replace(/'/g,"")+'\')"><bdi>'+lbEsc(it.code)+'</bdi><span>'+lbEsc(it.desc)+'</span>'+(it.descAr?'<i>'+lbEsc(it.descAr)+'</i>':'')+'</div>';
+        }).join("");
+      }else{box.style.display="none";box.innerHTML="";}
+    }
+  }else{
+    LBSUGN=0; LBMANUAL=false;
+    if(box){box.style.display="none";box.innerHTML="";}
+  }
+  lbStatus(); lbCalc();
+}
+function lbStatus(){
+  var el=document.getElementById("lbstat"); if(!el)return;
+  var v=document.getElementById("lbCode").value.trim();
+  if(!v){el.className="lb-stat";el.innerHTML="ليبل من غير كود — هيتطبع من غير باركود.";return;}
+  if(LBMATCH){el.className="lb-stat ok";el.innerHTML="الصنف: <bdi>"+lbEsc(LBMATCH.code)+"</bdi> — "+lbEsc(LBMATCH.desc)+(LBMATCH.descAr?" · "+lbEsc(LBMATCH.descAr):"");return;}
+  if(LBMANUAL){el.className="lb-stat warn";el.innerHTML="كود يدوي مش موجود في الشيت — الباركود مش هيطلع. <a href=\"#\" onclick=\"lbManualOff();return false\">رجّع البحث</a>";return;}
+  if(LBSUGN>0){el.className="lb-stat bad";el.innerHTML="مفيش صنف بالكود ده بالظبط — اختار من الاقتراحات فوق، أو <a href=\"#\" onclick=\"lbManualOn();return false\">اطبع الكود اليدوي بدون باركود</a>.";return;}
+  el.className="lb-stat bad";
+  el.innerHTML="الصنف مش موجود. جرّب كود أو جزء من الوصف، أو <a href=\"#\" onclick=\"lbManualOn();return false\">اطبع كود يدوي بدون باركود</a>.";
+}
+function lbCodeOK(){
+  var v=document.getElementById("lbCode").value.trim();
+  if(!v)return true;
+  return !!(LBMATCH||LBMANUAL);
 }
 function lbLabelHTML(v,qty,idx,total){
   var qs=fmt(qty),qk=(qs.length<=3?1:(qs.length<=5?0.82:(qs.length<=7?0.66:0.54)));
@@ -3495,11 +3578,11 @@ function lbLabelHTML(v,qty,idx,total){
   if(descEn) h+="<div class=bc-en>"+lbEsc(descEn)+"</div><div class=bc-rule></div>";
   h+="<div class=bc-ar>"+(descAr?lbEsc(descAr):"&nbsp;")+"</div><div class=bc-rule></div>";
   h+="</div>";
-  h+="<div class=bc-bcw><div class=bc-bc data-code=\""+lbEsc(code)+"\"></div><div class=bc-bct>"+lbEsc(code)+"</div></div>";
+  if(LBMATCH)h+="<div class=bc-bcw><div class=bc-bc data-code=\""+lbEsc(code)+"\"></div><div class=bc-bct>"+lbEsc(code)+"</div></div>";
   h+="</div>";
   h+="<div class=bc-colR>";
   h+="<div class=bc-qb><div class=bc-qk>الكمية / QUANTITY</div><div class=bc-qv style=\"font-size:calc(var(--bq) * "+qk+")\">"+qs+"</div>"+(v.unit?"<div class=bc-qu>"+lbEsc(v.unit)+"</div>":"")+"</div>";
-  h+="<div class=bc-qrw data-code=\""+lbEsc(code)+"\"></div>";
+  if(LBMATCH)h+="<div class=bc-qrw data-code=\""+lbEsc(code)+"\"></div>";
   h+="</div>";
   h+="</div>";
   h+="</div>";
@@ -3507,6 +3590,7 @@ function lbLabelHTML(v,qty,idx,total){
 }
 function lbBuild(){
   var v=lbVals();
+  if(!lbCodeOK()){lbCalc();return;}
   if(LBT==="simple"){var nn=lbCopiesN();if(!nn){lbCalc();return;}lbBuildSimple(v,nn);return;}
   var p=lbPlan(v);
   if(p.err){lbCalc();return;}
@@ -3619,7 +3703,8 @@ function lbDeepLink(){
 /* ربط حقول الليبل: البحث + الحساب + إعادة الضبط عند تغيير حجم الشاشة */
 (function lbBind(){
   var q=document.getElementById("lbq"); if(q)q.addEventListener("input",lbRender);
-  ["lbQty","lbStd","lbCode","lbDesc","lbDescAr","lbUnit","lbCopies"].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener("input",lbCalc);});
+  ["lbQty","lbStd","lbDesc","lbDescAr","lbUnit","lbCopies"].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener("input",lbCalc);});
+  var cbd=document.getElementById("lbCode"); if(cbd)cbd.addEventListener("input",lbCodeInput);
   window.addEventListener("resize",function(){var p=document.getElementById("lbprev");if(p&&p.style.display==="block")lbFit();});
 })();
 
