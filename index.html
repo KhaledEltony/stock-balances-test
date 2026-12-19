@@ -134,9 +134,11 @@ body.hasbar main{padding-bottom:74px}
 const DATA_URL="data.csv";
 const DICT_URL="dict.csv";
 const REVIEW_URL="dict-review.csv";
+const DAR_URL="desc-ar.json";
 const CACHE_KEY="sb_data_v4";
 const DICT_CACHE="sb_dict_v2";
-const BUILD="2.9-test";
+const DAR_CACHE="sb_dar_v1";
+const BUILD="3.0-test";
 const SECTIONS={
   FG:{name:"منتج تام",icon:`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#d4af37" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5 12 3l9 5.5v7L12 21l-9-5.5z"/><path d="M3 8.5 12 14l9-5.5"/><path d="M12 14v7"/></svg>`,sub:"كود يبدأ بـ FG"},
   RAW:{name:"مواد أولية",icon:`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#d4af37" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v5.2L5.6 17a3 3 0 0 0 2.7 4.3h7.4a3 3 0 0 0 2.7-4.3L14 8.2V3"/><path d="M7.2 14h9.6"/></svg>`,sub:"كود يبدأ بـ ING أو FLV"},
@@ -233,6 +235,26 @@ async function loadDict(){
   if(VIEW.q) render();
   return (rows||[]).length;
 }
+/* ---------- وصف عربي جاهز للأصناف اللي وصفها إنجليزي (desc-ar.json) ---------- */
+let DESC_AR={};
+function saveDar(m){try{localStorage.setItem(DAR_CACHE,JSON.stringify({m,at:Date.now()}));}catch(e){}}
+function readDar(){try{const raw=localStorage.getItem(DAR_CACHE);if(!raw)return null;const o=JSON.parse(raw);
+  return (o&&o.m&&typeof o.m==="object")?o.m:null;}catch(e){return null;}}
+function applyDar(){
+  ITEMS.forEach(it=>{ if(!it.descAr && DESC_AR[it.code]) it.descAr=DESC_AR[it.code]; });
+}
+async function loadDar(){
+  DESC_AR=readDar()||{};
+  try{
+    const res=await fetch(DAR_URL+"?t="+Date.now(),{cache:"no-store"});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const j=await res.json();
+    if(j&&typeof j==="object"&&!Array.isArray(j)&&Object.keys(j).length){DESC_AR=j;saveDar(j);}
+  }catch(e){}
+  applyDar();
+  if(ITEMS.length) render();
+  return Object.keys(DESC_AR).length;
+}
 /* ---------- storage ---------- */
 function saveCache(items,stamp){try{localStorage.setItem(CACHE_KEY,JSON.stringify({items,stamp,at:Date.now()}));}catch(e){}}
 function readCache(){try{const raw=localStorage.getItem(CACHE_KEY);if(!raw)return null;const o=JSON.parse(raw);
@@ -248,13 +270,13 @@ async function loadData(bust){
     if(/^\s*</.test(txt)) throw new Error("not csv");
     const p=toItems(parseCSV(txt));
     if(!p||!p.items.length) throw new Error("empty");
-    ITEMS=p.items; SYNCED=p.stamp||new Date().toISOString().slice(0,10);
+    ITEMS=p.items; applyDar(); SYNCED=p.stamp||new Date().toISOString().slice(0,10);
     saveCache(ITEMS,SYNCED); setNet(true); render();
     if(bust) toast("تم تحديث الأرصدة");
     return true;
   }catch(e){
     const c=readCache();
-    if(c){ITEMS=c.items;SYNCED=c.stamp;setNet(false,"أوفلاين — آخر نسخة محفوظة");render();}
+    if(c){ITEMS=c.items;applyDar();SYNCED=c.stamp;setNet(false,"أوفلاين — آخر نسخة محفوظة");render();}
     else {setNet(false,"تعذر التحميل");render();}
     if(bust) toast("تعذر التحديث — بتعرض آخر نسخة محفوظة");
     return false;
@@ -591,8 +613,9 @@ window.addEventListener("offline",()=>setNet(false,"أوفلاين"));
   if(p.get("sel")){p.get("sel").split(",").map(x=>x.trim()).filter(Boolean).forEach(c=>SEL.add(c));}
   history.replaceState({sec:VIEW.sec,rop:VIEW.rop,q:VIEW.q},"",location.href);
   const c=readCache();
-  if(c){ITEMS=c.items;SYNCED=c.stamp;setNet(navigator.onLine);render();}
+  if(c){ITEMS=c.items;applyDar();SYNCED=c.stamp;setNet(navigator.onLine);render();}
   buildDict(readDict()||[]);
+  loadDar();
   loadDict();
   loadData(false);
   syncHd(); setTimeout(syncHd,400);

@@ -1,5 +1,5 @@
-const V = "uac-stock-test-v12";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "data.csv", "dict.csv"];
+const V = "uac-stock-test-v13";
+const SHELL = ["./", "index.html", "manifest.webmanifest", "data.csv", "dict.csv", "desc-ar.json"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)));
