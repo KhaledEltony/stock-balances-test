@@ -456,6 +456,7 @@ async function loadDar(){
   }catch(e){}
   applyDar();
   if(ITEMS.length) render();
+  if(typeof lbRefreshDar==="function") lbRefreshDar();
   return Object.keys(DESC_AR).length;
 }
 /* ---------- storage ---------- */
@@ -1003,6 +1004,15 @@ function lbFit(){
 }
 function lbPrint(){lbFit();setTimeout(function(){window.print();},120);}
 /* رابط مباشر لليبل: ?lb=CODE&qty=1200&std=600 */
+function lbRefreshDar(){
+  var pv=document.getElementById("lbprev");
+  if(!pv||pv.style.display!=="block"||!LBCUR)return;
+  var d=LBCUR.descAr||DESC_AR[LBCUR.code]||"";
+  if(!d||d===LBCUR.descAr&&document.querySelector("#lbpages .lb-ldar"))return;
+  LBCUR.descAr=d;
+  var f=document.getElementById("lbDescAr"); if(f)f.value=d;
+  lbBuild();
+}
 function lbDeepLink(){
   var p=new URLSearchParams(location.search),code=(p.get("lb")||"").trim();
   if(!code)return;
