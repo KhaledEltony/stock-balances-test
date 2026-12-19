@@ -1,4 +1,4 @@
-const V = "uac-stock-test-v11";
+const V = "uac-stock-test-v12";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "data.csv", "dict.csv"];
 
 self.addEventListener("install", e => {
@@ -16,9 +16,20 @@ self.addEventListener("fetch", e => {
   if (u.origin !== location.origin) return;
   // balances data: network only, never cached by the service worker
   if (u.pathname.endsWith("data.csv")) return;
+  // الصفحة نفسها: من الشبكة الأول عشان أي تحديث يظهر فورًا، ولو مفيش نت نستخدم النسخة المحفوظة
+  if (e.request.mode === "navigate" || u.pathname.endsWith("index.html")) {
+    e.respondWith(
+      fetch(e.request).then(r => {
+        if (r && r.ok) caches.open(V).then(c => c.put(e.request, r.clone()));
+        return r;
+      }).catch(() => caches.match(e.request).then(hit => hit || caches.match("index.html")))
+    );
+    return;
+  }
+  // باقي الملفات: من الكاش الأول مع تحديث في الخلفية
   e.respondWith(caches.match(e.request).then(hit => {
     const net = fetch(e.request).then(r => {
-      caches.open(V).then(c => c.put(e.request, r.clone()));
+      if (r && r.ok) caches.open(V).then(c => c.put(e.request, r.clone()));
       return r;
     }).catch(() => hit);
     return hit || net;
