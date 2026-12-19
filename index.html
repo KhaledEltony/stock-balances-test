@@ -158,27 +158,29 @@ mark.hl{background:#ffe66d;color:#0b1220;border-radius:3px;padding:0 1px;font-we
 .bc-hd{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;background:#1b3358;color:#fff;padding:0.5mm 2.2mm;font-weight:900;font-size:var(--bh);line-height:1.25}
 .bc-hd .l{direction:ltr;letter-spacing:.4pt;white-space:nowrap}
 .bc-hd .r{direction:rtl;white-space:nowrap}
-.bc-mid{flex:1 1 auto;display:flex;min-height:0;gap:2mm;padding:1.5mm 3mm 0.8mm;align-items:stretch}
+.bc-body{flex:1 1 auto;min-height:0;display:flex;gap:2.5mm;padding:1.4mm 2.8mm 1.6mm;align-items:stretch}
+.bc-colL{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:1.4mm}
+.bc-colR{flex:0 0 var(--bqw);width:var(--bqw);min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2mm}
 .bc-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:0.9mm;justify-content:center}
 .bc-row{display:flex;align-items:baseline;gap:1.2mm;min-width:0;direction:ltr}
 .bc-row.ar{direction:rtl}
 .bc-row.tall{flex:0 0 auto;align-items:flex-start;border-top:0.25mm solid #cbd5e1;padding-top:0.5mm;margin-top:0.4mm}
 .bc-k{font-size:var(--bk);font-weight:800;color:#1b3358;white-space:nowrap;flex:0 0 auto;align-self:flex-start;line-height:1.5}
 .bc-code{font-size:var(--bcode);font-weight:900;direction:ltr;letter-spacing:.2pt;white-space:nowrap;overflow:hidden;flex:0 1 auto;min-width:0;line-height:1.1}
-.bc-ar{flex:1 1 auto;min-width:0;min-height:0;overflow:hidden;direction:rtl;text-align:right;font-size:var(--bar);font-weight:800;line-height:1.45;padding-bottom:0.4mm;white-space:nowrap}
-.bc-en{flex:1 1 auto;min-width:0;min-height:0;overflow:hidden;direction:ltr;text-align:left;font-size:var(--ben);font-weight:800;line-height:1.3;padding-bottom:0.3mm;white-space:nowrap;color:#111}
+.bc-ar{flex:0 1 auto;min-width:0;overflow:hidden;direction:rtl;text-align:right;font-size:var(--bar);font-weight:800;line-height:1.4;padding-bottom:0.3mm;overflow-wrap:break-word}
+.bc-en{flex:0 1 auto;min-width:0;overflow:hidden;direction:ltr;text-align:left;font-size:var(--ben);font-weight:800;line-height:1.3;color:#111;overflow-wrap:break-word}
 .bc-row.en1{align-items:flex-start}
 .bc-row.noborder{border-top:0;padding-top:0;margin-top:0}
-.bc-qb{flex:0 0 var(--bqw);width:var(--bqw);align-self:stretch;border:0.5mm solid #1b3358;border-radius:1.4mm;background:#fdf3d0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.2mm;padding:0.6mm;overflow:hidden;direction:ltr}
+.bc-qb{flex:0 0 auto;width:100%;border:0.5mm solid #1b3358;border-radius:1.4mm;background:#fdf3d0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.3mm;padding:1.6mm 0.6mm;overflow:hidden;direction:ltr}
 .bc-qk{font-size:var(--bqc);font-weight:900;color:#1b3358;letter-spacing:.1pt;white-space:nowrap;direction:rtl}
 .bc-qv{font-size:var(--bq);font-weight:900;line-height:0.95;direction:ltr;white-space:nowrap}
 .bc-qu{font-size:var(--bqc);font-weight:800;color:#1b3358;direction:rtl;white-space:nowrap}
 .bc-foot{flex:0 0 auto;display:flex;align-items:flex-end;justify-content:space-between;gap:2mm;padding:0.9mm 2.6mm 1.5mm;direction:ltr;border-top:0.25mm solid #cbd5e1;margin-top:0.6mm}
-.bc-bcw{flex:0 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;gap:0.2mm}
+.bc-bcw{flex:0 0 auto;min-width:0;display:flex;flex-direction:column;align-items:center;gap:0.2mm}
 .bc-bc{width:100%;height:var(--bbh);display:block;line-height:0}
 .bc-bc svg{width:100%;height:100%;display:block}
 .bc-bct{font-size:var(--bct);font-weight:800;direction:ltr;letter-spacing:.5pt;margin-top:0.3mm}
-.bc-qrw{flex:0 0 var(--bqr);width:var(--bqr);height:var(--bqr);line-height:0}
+.bc-qrw{flex:0 0 auto;width:var(--bqr);height:var(--bqr);line-height:0}
 .bc-qrw svg{width:100%;height:100%;display:block}
 @media print{
   @page{size:A4;margin:0}
@@ -2624,7 +2626,7 @@ const SHEET='data.csv';
 const DICT_URL='dict.csv';
 const CACHE_KEY="sb_data_v5", DICT_CACHE="sb_dict_v3";
 const DAR_URL="desc-ar.json", DAR_CACHE="sb_dar_v1";
-const BUILD="3.3-test";
+const BUILD="3.4-test";
 const CHANGES=[
 ['18/12/2026','زرار تحديث واحد بس: اللي جنب شريط البحث — وشيلنا الزرار اللي تحت، والتحديثات بقت من كلمة «نسخة» اللي فوق'],
 ['18/12/2026','اختيار الأصناف بقى محفوظ: تختار أصناف من أكتر من بحث، والاختيار بيفضل زي ما هو وانت بتغيّر البحث أو تخرج وترجع للتاب'],
@@ -3287,13 +3289,17 @@ function lbLabelHTML(v,qty,idx,total){
   if(hasAr && !hasEn) descEn="";
   var h="<div class=lb-lbl>";
   h+="<div class=bc-hd><span class=l>BIN CARD</span><span class=r>كارت الصنف</span></div>";
-  h+="<div class=bc-mid><div class=bc-txt>";
-  if(descEn) h+="<div class='bc-row en1'><div class=bc-en>"+lbEsc(descEn)+"</div></div>";
-  h+="<div class='bc-row tall ar"+(descEn?"":" noborder")+"'><div class=bc-ar>"+(descAr?lbEsc(descAr):"&nbsp;")+"</div></div>";
+  h+="<div class=bc-body>";
+  h+="<div class=bc-colL>";
+  if(descEn) h+="<div class=bc-en>"+lbEsc(descEn)+"</div>";
+  h+="<div class=bc-ar>"+(descAr?lbEsc(descAr):"&nbsp;")+"</div>";
+  h+="<div class=bc-bcw><div class=bc-bc data-code=\""+lbEsc(code)+"\"></div><div class=bc-bct>"+lbEsc(code)+"</div></div>";
   h+="</div>";
+  h+="<div class=bc-colR>";
   h+="<div class=bc-qb><div class=bc-qk>الكمية / QUANTITY</div><div class=bc-qv style=\"font-size:calc(var(--bq) * "+qk+")\">"+qs+"</div>"+(v.unit?"<div class=bc-qu>"+lbEsc(v.unit)+"</div>":"")+"</div>";
+  h+="<div class=bc-qrw data-code=\""+lbEsc(code)+"\"></div>";
   h+="</div>";
-  h+="<div class=bc-foot><div class=bc-bcw><div class=bc-bc data-code=\""+lbEsc(code)+"\"></div><div class=bc-bct>"+lbEsc(code)+"</div></div><div class=bc-qrw data-code=\""+lbEsc(code)+"\"></div></div>";
+  h+="</div>";
   h+="</div>";
   return h;
 }
@@ -3319,17 +3325,16 @@ function lbBuild(){
   lbFit(); lbFitAll(); lbCodes();
 }
 function lbFitAll(){
-  document.querySelectorAll("#lbpages .bc-code").forEach(function(el){
-    var fs=parseFloat(getComputedStyle(el).fontSize),g=0;
-    while(el.scrollWidth>el.clientWidth+1&&fs>6&&g++<40){fs=fs*0.94;el.style.fontSize=fs+"px";}
-  });
-  document.querySelectorAll("#lbpages .bc-en").forEach(function(el){
-    var fs=parseFloat(getComputedStyle(el).fontSize),g=0;
-    while(el.scrollWidth>el.clientWidth+1&&fs>5&&g++<40){fs=fs*0.95;el.style.fontSize=fs+"px";}
-  });
-  document.querySelectorAll("#lbpages .bc-ar").forEach(function(el){
-    var fs=parseFloat(getComputedStyle(el).fontSize),g=0;
-    while(el.scrollWidth>el.clientWidth+1&&fs>5.5&&g++<60){fs=fs*0.95;el.style.fontSize=fs+"px";}
+  document.querySelectorAll("#lbpages .bc-colL").forEach(function(col){
+    var g=0;
+    while(col.scrollHeight>col.clientHeight+1&&g++<40){
+      var small=false;
+      col.querySelectorAll(".bc-en,.bc-ar").forEach(function(el){
+        var fs=parseFloat(getComputedStyle(el).fontSize);
+        if(fs>6){el.style.fontSize=(fs*0.96)+"px";}else{small=true;}
+      });
+      if(small)break;
+    }
   });
 }
 function lbCodes(){
