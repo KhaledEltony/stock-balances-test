@@ -157,6 +157,11 @@ mark.hl{background:#ffe66d;color:#0b1220;border-radius:3px;padding:0 1px;font-we
 .lb-sz.on{border-color:#22c55e;background:#0f2a1a;color:#4ade80}
 .lb-go{display:block;width:100%;margin:16px 0 0;padding:17px;border:0;border-radius:14px;background:#22c55e;color:#04210f;font-family:inherit;font-size:19px;font-weight:800;cursor:pointer}
 .lb-go:disabled{background:#334155;color:#64748b}
+.lb-mh{font-size:15px;font-weight:800;color:#94a3b8;margin:6px 0 12px}
+.lb-mode{display:flex;flex-direction:column;align-items:flex-start;gap:7px;width:100%;margin:0 0 12px;padding:18px 16px;border-radius:16px;border:2px solid #334155;background:#16203a;color:#e2e8f0;font-family:inherit;text-align:right;cursor:pointer}
+.lb-mode:active{background:#1e2a4a;border-color:#22c55e}
+.lb-mode .lb-mt{font-size:20px;font-weight:900;color:#d4af37}
+.lb-mode .lb-md{font-size:14px;line-height:1.75;color:#94a3b8}
 .lb-pvbox{padding:0 0 90px}
 .lb-prev{background:#cfd5de;border-radius:12px;padding:8px;overflow:hidden;position:relative}
 #lbsheet{transform-origin:top left;zoom:1}
@@ -210,13 +215,14 @@ mark.hl{background:#ffe66d;color:#0b1220;border-radius:3px;padding:0 1px;font-we
 .bc-qrw{flex:0 0 auto;width:var(--bqr);height:var(--bqr);line-height:0}
 .bc-qrw svg{width:100%;height:100%;display:block}
 /* ---------- النموذج المبسط ---------- */
-.lb-page.lb-simple{grid-template-rows:none;grid-auto-rows:44mm;align-content:start;gap:3mm}
-.lb-lbl.sl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5mm;padding:3mm 4mm;border:0.5mm solid #1b3358;border-radius:1.8mm;background:#fff;color:#000;text-align:center;height:44mm;overflow:hidden}
-.sl-code{font-size:30pt;font-weight:900;direction:ltr;letter-spacing:.6pt;line-height:1;color:#000}
-.sl-bc{width:100%;height:15mm;display:block;line-height:0}
+.lb-page.lb-simple{grid-template-rows:none;grid-auto-rows:92mm;align-content:start;gap:3mm}
+.lb-lbl.sl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4mm;padding:5mm 7mm;border:0.5mm solid #1b3358;border-radius:1.8mm;background:#fff;color:#000;text-align:center;height:92mm;overflow:hidden}
+.sl-code{font-size:46pt;font-weight:900;direction:ltr;letter-spacing:.8pt;line-height:1;color:#000}
+.sl-bc{width:100%;max-width:168mm;height:26mm;display:block;line-height:0;margin:0 auto}
 .sl-bc svg{width:100%;height:100%;display:block}
-.sl-en{width:100%;font-size:13pt;font-weight:800;direction:ltr;line-height:1.25;color:#111;overflow-wrap:anywhere}
-.sl-ar{width:100%;font-size:13pt;font-weight:800;direction:rtl;line-height:1.3;color:#000;overflow-wrap:anywhere}
+.sl-en{width:100%;font-size:17pt;font-weight:800;direction:ltr;line-height:1.25;color:#111;overflow-wrap:anywhere}
+.sl-rule{width:100%;height:0;border-top:0.5mm solid #1b3358;margin:0.6mm 0}
+.sl-ar{width:100%;font-size:18pt;font-weight:800;direction:rtl;line-height:1.3;color:#000;overflow-wrap:anywhere}
 .lb-sug{display:none;margin-top:6px;border:1px solid #334155;border-radius:12px;overflow:hidden;background:#0f172a}
 .lb-sug div{padding:10px 12px;border-bottom:1px solid #1e293b;cursor:pointer;font-size:15px;color:#cbd5e1;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;line-height:1.5}
 .lb-sug div:last-child{border-bottom:0}
@@ -230,7 +236,7 @@ mark.hl{background:#ffe66d;color:#0b1220;border-radius:3px;padding:0 1px;font-we
 .lb-stat a{color:#93c5fd}
 @media print{
   @page{size:A4;margin:0}
-  body.lbprinting{background:#fff}
+  body.lbprinting{background:#fff;padding-bottom:0!important}
   body.lbprinting #loadscr,body.lbprinting #land,body.lbprinting #app,body.lbprinting #updpg,body.lbprinting #toast{display:none!important}
   body.lbprinting #lbapp{display:block!important}
   body.lbprinting .lb-np{display:none!important}
@@ -330,6 +336,20 @@ body.lbprinting header{display:none!important}
 </header>
 <main id="app"></main>
 <div id=lbapp style="display:none">
+<div class=lbs id=lbmode>
+  <div class="lb-top lb-np"><div class=lb-bar><span class=lb-ttl>طباعة الليبلات</span><button class=lb-bk onclick="lbBack()">→ رجوع</button></div></div>
+  <div class=lb-pad>
+    <div class=lb-mh>اختار الوضع الأول</div>
+    <button class=lb-mode onclick="lbPickMode('adv')">
+      <span class=lb-mt>الوضع المتقدم</span>
+      <span class=lb-md>تبحث وتختار الصنف، وتكتب الكمية المطلوب طباعتها وستاندرد الباليت، وعدد الليبلات في الورقة (4 أو 5). الليبل كامل بكل البيانات.</span>
+    </button>
+    <button class=lb-mode onclick="lbPickMode('simp')">
+      <span class=lb-mt>الوضع المبسط</span>
+      <span class=lb-md>تكتب الكود أو جزء من الوصف وتختار من الاقتراحات. الليبل فيه الكود والباركود والوصف عربي وإنجليزي — 3 ليبلات في ورقة A4.</span>
+    </button>
+  </div>
+</div>
 <div class=lbs id=lblookup>
   <div class="lb-top lb-np">
     <div class=lb-bar><span class=lb-ttl>طباعة الليبلات</span><button class=lb-bk onclick="lbBack()">→ رجوع</button></div>
@@ -341,18 +361,12 @@ body.lbprinting header{display:none!important}
   </div>
 </div>
 <div class=lbs id=lbsetup>
-  <div class="lb-top lb-np"><div class=lb-bar><span class=lb-ttl>إعداد الليبلات</span><button class=lb-bk onclick="lbBackLookup()">→ رجوع</button></div></div>
+  <div class="lb-top lb-np"><div class=lb-bar><span class="lb-ttl" id=lbTtl>إعداد الليبلات</span><button class=lb-bk onclick="lbSetupBack()">→ رجوع</button></div></div>
   <div class=lb-pad>
-    <div class=lb-fld><label>نموذج الليبل</label>
-      <div class=lb-szrow>
-        <button class="lb-sz on" id=lbtFull onclick="lbSetTpl('full')">كارت الصنف (كامل)</button>
-        <button class=lb-sz id=lbtSimp onclick="lbSetTpl('simple')">مبسط</button>
-      </div>
-    </div>
     <div class=lb-fld><label>كود الصنف — اكتب كود أو جزء من الوصف (عربي أو إنجليزي)</label><input class=lb-in id=lbCode placeholder="مثال: FG0101 أو كرواسون" autocomplete=off><div id=lbsug class=lb-sug></div><div id=lbstat class=lb-stat></div></div>
     <div class=lb-fld><label>الوصف (إنجليزي)</label><input class=lb-in id=lbDesc placeholder="اسم الصنف"></div>
     <div class=lb-fld><label>الوصف بالعربي</label><input class=lb-in id=lbDescAr placeholder="بيتعبى لوحده لما تختار صنف"></div>
-    <div class=lb-fld><label>الوحدة</label><input class=lb-in id=lbUnit placeholder="كرتونة / كيس / كجم / رول"></div>
+    <div class=lb-fld id=lbUnitFld><label>الوحدة</label><input class=lb-in id=lbUnit placeholder="كرتونة / كيس / كجم / رول"></div>
     <div id=lbfullBox>
     <div class=lb-fld><label>الكمية المطلوب طباعتها (الإجمالي)</label><input class=lb-in id=lbQty type=number inputmode=numeric placeholder="مثال: 1200"><div class=lb-hint2 id=lbBal></div></div>
     <div class=lb-fld><label>ستاندرد الباليت (الكمية في الليبل الواحد)</label><input class=lb-in id=lbStd type=number inputmode=numeric placeholder="مثال: 1200"><div class=lb-hint2>عدد الليبلات = الكمية ÷ ستاندرد الباليت</div></div>
@@ -368,7 +382,7 @@ body.lbprinting header{display:none!important}
           <button class=lb-sz id=lbcN onclick="lbSetCopies('n')">عدد أحدده</button>
           <button class="lb-sz on" id=lbcF onclick="lbSetCopies('fill')">املى الصفحة</button>
         </div>
-        <input class=lb-in id=lbCopies type=number inputmode=numeric min=1 max=6 placeholder="من 1 إلى 6" style="display:none;margin-top:8px">
+        <input class=lb-in id=lbCopies type=number inputmode=numeric min=1 max=6 placeholder="من 1 إلى 3" style="display:none;margin-top:8px">
       </div>
       <div class=lb-hint2>النموذج المبسط فيه: الكود + الباركود + الوصف عربي وإنجليزي — من غير كمية ولا باليت.</div>
     </div>
@@ -2715,8 +2729,10 @@ const SHEET='data.csv';
 const DICT_URL='dict.csv';
 const CACHE_KEY="sb_data_v5", DICT_CACHE="sb_dict_v3";
 const DAR_URL="desc-ar.json", DAR_CACHE="sb_dar_v1";
-const BUILD="3.8-test";
+const BUILD="3.9-test";
 const CHANGES=[
+['19/12/2026','أول ما تفتح «طباعة الليبلات» تختار الوضع: متقدم (بحث واختيار الكود، وكمية وستاندرد باليت، و4 أو 5 ليبلات في الورقة، وليبل كامل بكل البيانات) أو مبسط (تكتب الكود أو جزء من الوصف وتختار من الاقتراحات، والليبل كود وباركود ووصف عربي وإنجليزي، 3 ليبلات في ورقة A4)'],
+['19/12/2026','الليبل المبسط بقى أكبر: كارت أوسع، وخط فاصل واضح بين الوصف الإنجليزي والعربي'],
 ['19/12/2026','قائمة جديدة جنب «أونلاين»: المخزن · التحديثات · طباعة الليبلات · عن البرنامج'],
 ['19/12/2026','فلتر المخزن: تختار مخزن فتتفلتر الأقسام والبحث وأصناف حد الطلب عليه، والقايمة بتتبني أوتوماتيك من عمود المخازن في الشيت'],
 ['19/12/2026','ليبلات الباليت بتصميم «كارت الصنف»: باركود و QR بكود الصنف نفسه، الوصف الإنجليزي والعربي في عمود متوازي، والكمية و QR في عمود، و4 أو 5 ليبلات في ورقة A4'],
@@ -3353,7 +3369,7 @@ function installApp(){
 var LBSIZE=4,LBCUR=null,LBROWS=[];
 function lbEsc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function lbShow(id){
-  ["lblookup","lbsetup","lbprev"].forEach(function(x){var e=document.getElementById(x);if(e)e.style.display=(x===id?"block":"none");});
+  ["lbmode","lblookup","lbsetup","lbprev"].forEach(function(x){var e=document.getElementById(x);if(e)e.style.display=(x===id?"block":"none");});
   document.body.classList.toggle("lbprinting", id==="lbprev");
   window.scrollTo(0,0);
 }
@@ -3363,7 +3379,7 @@ function lbOpen(){
   var u=document.getElementById("updpg"); if(u)u.style.display="none";
   document.getElementById("lbapp").style.display="block";
   document.getElementById("lbq").value="";
-  lbRender(); lbShow("lblookup");
+  lbRender(); lbShow("lbmode");
 }
 function lbBack(){
   document.getElementById("lbapp").style.display="none";
@@ -3372,6 +3388,21 @@ function lbBack(){
   render(); window.scrollTo(0,0);
 }
 function lbBackLookup(){lbShow("lblookup");}
+var LBMODE="adv";
+function lbPickMode(m){
+  LBMODE=(m==="simp"?"simp":"adv");
+  LBT=(LBMODE==="simp"?"simple":"full");
+  if(LBMODE==="simp"){
+    LBCUR={code:"",desc:"",descAr:"",unit:"",bal:null};
+    lbOpenSetup();
+  }else{
+    document.getElementById("lbq").value=""; lbRender(); lbShow("lblookup");
+  }
+}
+function lbSetupBack(){
+  if(LBMODE==="simp"){lbShow("lbmode");}
+  else{lbRender();lbShow("lblookup");}
+}
 function lbRender(){
   var q=document.getElementById("lbq").value.trim().toLowerCase();
   var ws=q.split(/\s+/).filter(Boolean);
@@ -3395,8 +3426,11 @@ function lbOpenSetup(){
   document.getElementById("lbQty").value="";
   document.getElementById("lbStd").value="";
   document.getElementById("lbBal").innerHTML=(LBCUR.bal!=null)?("رصيد المخزن الحالي: <bdi>"+fmt(LBCUR.bal)+" "+(LBCUR.unit||"")+"</bdi> — للعلم فقط، والكمية اللي بتكتبها هي اللي هتتطبع"):"";
-  LBMANUAL=false; lbSetTpl(LBT); lbCodeInput(); lbCalc(); lbShow("lbsetup");
-  document.getElementById("lbQty").focus();
+  LBMANUAL=false; LBMATCHID=(LBCUR.code||null); lbSetTpl(LBT); lbCodeInput(); lbCalc(); lbShow("lbsetup");
+  var uf=document.getElementById("lbUnitFld"); if(uf)uf.style.display=(LBT==="simple"?"none":"");
+  var tt=document.getElementById("lbTtl"); if(tt)tt.textContent=(LBT==="simple"?"إعداد الليبلات · مبسط":"إعداد الليبلات · متقدم");
+  if(LBT==="simple"){var cf=document.getElementById("lbCode"); if(cf)cf.focus();}
+  else{document.getElementById("lbQty").focus();}
 }
 function lbBackSetup(){lbShow("lbsetup");}
 function lbSetSize(n){LBSIZE=n;
@@ -3418,6 +3452,7 @@ function lbCalc(){
   var v=lbVals(),el=document.getElementById("lbCalc"),btn=document.getElementById("lbGo");
   if(!lbCodeOK()){el.innerHTML="<span class=lb-warn>اختار الصنف من الاقتراحات الأول، أو فعّل «اطبع كود يدوي بدون باركود».</span>";btn.disabled=true;return;}
   if(LBT==="simple"){
+    if(!document.getElementById("lbCode").value.trim()){el.innerHTML="<span class=lb-warn>اكتب كود الصنف أو جزء من الوصف واختار من الاقتراحات</span>";btn.disabled=true;return;}
     var n=lbCopiesN();
     if(!n){el.innerHTML="<span class=lb-warn>اكتب عدد النسخ في الورقة (1 إلى "+LBSIMPLE_MAX+")</span>";btn.disabled=true;return;}
     btn.disabled=false;
@@ -3437,7 +3472,7 @@ function lbCalc(){
   t+="<br><span style=\"font-size:14px;color:#94a3b8\">"+Math.ceil(p.n/LBSIZE)+" ورقة A4</span>";
   el.innerHTML=t;
 }
-var LBT="full",LBSIMPLE_MAX=6,LBCOPIES="fill";
+var LBT="full",LBSIMPLE_MAX=3,LBCOPIES="fill";
 function lbSetTpl(t){
   LBT=t;
   var f=document.getElementById("lbtFull"),s2=document.getElementById("lbtSimp");
@@ -3479,6 +3514,7 @@ function lbSimpleHTML(v){
   h+='<div class="sl-code">'+lbEsc(code)+'</div>';
   if(LBMATCH)h+='<div class="sl-bc bc-bc" data-code="'+lbEsc(code)+'"></div>';
   if(descEn)h+='<div class="sl-en">'+lbEsc(descEn)+'</div>';
+  if(descEn&&descAr)h+='<div class="sl-rule"></div>';
   h+='<div class="sl-ar">'+(descAr?lbEsc(descAr):"&nbsp;")+'</div>';
   h+='</div>';
   return h;
@@ -3493,7 +3529,7 @@ function lbBuildSimple(v,n){
   lbFit(); lbCodes();
 }
 /* ---------- بحث الصنف في خانة الكود ---------- */
-var LBMATCH=null,LBMANUAL=false,LBSUGN=0;
+var LBMATCH=null,LBMATCHID=null,LBMANUAL=false,LBSUGN=0;
 function lbNorm(s){return String(s||"").toLowerCase().replace(/\s+/g," ").trim();}
 function lbFindCode(c){var t=lbNorm(c);if(!t)return null;for(var i=0;i<ITEMS.length;i++){if(lbNorm(ITEMS[i].code)===t)return ITEMS[i];}return null;}
 function lbSuggest(q){
@@ -3514,7 +3550,7 @@ function lbPickSug(code){
   document.getElementById("lbDesc").value=it.desc||"";
   document.getElementById("lbDescAr").value=it.descAr||"";
   document.getElementById("lbUnit").value=it.uom||"";
-  LBMATCH=it; LBMANUAL=false; LBSUGN=0;
+  LBMATCH=it; LBMATCHID=it.code; LBMANUAL=false; LBSUGN=0;
   var b=document.getElementById("lbsug"); if(b){b.style.display="none";b.innerHTML="";}
   lbStatus(); lbCalc();
 }
@@ -3525,11 +3561,13 @@ function lbCodeInput(){
   var v=el.value.trim(),box=document.getElementById("lbsug");
   LBMATCH=v?lbFindCode(v):null;
   if(LBMATCH){
+    var same=(LBMATCHID===LBMATCH.code);
+    LBMATCHID=LBMATCH.code;
     LBMANUAL=false;
     var d=document.getElementById("lbDesc"),a=document.getElementById("lbDescAr"),u=document.getElementById("lbUnit");
-    if(d&&!d.value.trim())d.value=LBMATCH.desc||"";
-    if(a&&!a.value.trim())a.value=LBMATCH.descAr||"";
-    if(u&&!u.value.trim())u.value=LBMATCH.uom||"";
+    if(d&&(!same||!d.value.trim()))d.value=LBMATCH.desc||"";
+    if(a&&(!same||!a.value.trim()))a.value=LBMATCH.descAr||"";
+    if(u&&(!same||!u.value.trim()))u.value=LBMATCH.uom||"";
     LBSUGN=0;
     if(box){box.style.display="none";box.innerHTML="";}
   }else if(v){
@@ -3551,7 +3589,7 @@ function lbCodeInput(){
 function lbStatus(){
   var el=document.getElementById("lbstat"); if(!el)return;
   var v=document.getElementById("lbCode").value.trim();
-  if(!v){el.className="lb-stat";el.innerHTML="ليبل من غير كود — هيتطبع من غير باركود.";return;}
+  if(!v){el.className="lb-stat";el.innerHTML=(LBT==="simple"?"اكتب كود الصنف أو جزء من الوصف، واختار من الاقتراحات.":"ليبل من غير كود — هيتطبع من غير باركود.");return;}
   if(LBMATCH){el.className="lb-stat ok";el.innerHTML="الصنف: <bdi>"+lbEsc(LBMATCH.code)+"</bdi> — "+lbEsc(LBMATCH.desc)+(LBMATCH.descAr?" · "+lbEsc(LBMATCH.descAr):"");return;}
   if(LBMANUAL){el.className="lb-stat warn";el.innerHTML="كود يدوي مش موجود في الشيت — الباركود مش هيطلع. <a href=\"#\" onclick=\"lbManualOff();return false\">رجّع البحث</a>";return;}
   if(LBSUGN>0){el.className="lb-stat bad";el.innerHTML="مفيش صنف بالكود ده بالظبط — اختار من الاقتراحات فوق، أو <a href=\"#\" onclick=\"lbManualOn();return false\">اطبع الكود اليدوي بدون باركود</a>.";return;}
@@ -3691,7 +3729,7 @@ function lbDeepLink(){
   if(_n===4||_n===5){LBSIZE=_n;document.getElementById("lbsz4").className="lb-sz"+(_n===4?" on":"");document.getElementById("lbsz5").className="lb-sz"+(_n===5?" on":"");}
   lbCalc();
   var tp=(p.get("tpl")||"").toLowerCase();
-  if(tp==="simple"){
+  if(tp==="simple"){LBMODE="simp";
     lbSetTpl("simple");
     var cp=(p.get("copies")||"fill").toLowerCase();
     if(cp==="1"){lbSetCopies(1);}
